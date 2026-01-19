@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Aviator Signal App</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+body{
+  margin:0;
+  font-family: Arial, sans-serif;
+  background:#0b0f14;
+  color:#fff;
+}
+.container{
+  max-width:400px;
+  margin:20px auto;
+  padding:20px;
+  background:#121821;
+  border-radius:12px;
+  box-shadow:0 0 20px rgba(0,255,200,0.1);
+}
+h1{
+  text-align:center;
+  color:#00ffd5;
+}
+input{
+  width:100%;
+  padding:10px;
+  margin:6px 0;
+  border-radius:6px;
+  border:none;
+  font-size:16px;
+}
+button{
+  width:100%;
+  padding:12px;
+  margin-top:10px;
+  background:#00ffd5;
+  border:none;
+  border-radius:8px;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.result{
+  margin-top:15px;
+  padding:12px;
+  background:#0b1119;
+  border-radius:8px;
+}
+.label{
+  color:#8b9bb4;
+  font-size:14px;
+}
+.value{
+  font-size:18px;
+  margin-bottom:6px;
+}
+.warning{
+  font-size:12px;
+  color:#ff7777;
+  text-align:center;
+  margin-top:10px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>AVIATOR SIGNAL</h1>
+
+<input type="number" step="0.01" placeholder="1️⃣ Last Odd" id="o1">
+<input type="number" step="0.01" placeholder="2️⃣ Last Odd" id="o2">
+<input type="number" step="0.01" placeholder="3️⃣ Last Odd" id="o3">
+<input type="number" step="0.01" placeholder="4️⃣ Last Odd" id="o4">
+<input type="number" step="0.01" placeholder="5️⃣ Last Odd" id="o5">
+
+<button onclick="generateSignal()">Generate Signal</button>
+
+<div class="result" id="output" style="display:none;">
+  <div class="label">Predicted Odd</div>
+  <div class="value" id="predOdd"></div>
+
+  <div class="label">Safe Cashout</div>
+  <div class="value" id="safeOdd"></div>
+
+  <div class="label">Confidence</div>
+  <div class="value" id="confidence"></div>
+
+  <div class="label">Trend</div>
+  <div class="value" id="trend"></div>
+</div>
+
+<div class="warning">
+⚠️ For educational use only. Aviator uses RNG.
+</div>
+</div>
+
+<script>
+function generateSignal(){
+  let odds = [
+    parseFloat(o1.value),
+    parseFloat(o2.value),
+    parseFloat(o3.value),
+    parseFloat(o4.value),
+    parseFloat(o5.value)
+  ];
+
+  if(odds.some(isNaN)){
+    alert("Please enter all 5 odds");
+    return;
+  }
+
+  let avg = odds.reduce((a,b)=>a+b,0) / odds.length;
+
+  let variance = odds.map(x => Math.abs(x-avg));
+  let volatility = variance.reduce((a,b)=>a+b,0)/odds.length;
+
+  let predicted = (avg + volatility).toFixed(2);
+  let safe = (predicted * 0.65).toFixed(2);
+
+  let conf = Math.min(95, Math.max(60, (100 - volatility*10))).toFixed(0);
+
+  let trend = odds[4] > odds[3] ? "📈 Bullish" : "📉 Risky";
+
+  document.getElementById("predOdd").innerText = predicted + "x";
+  document.getElementById("safeOdd").innerText = safe + "x";
+  document.getElementById("confidence").innerText = conf + "%";
+  document.getElementById("trend").innerText = trend;
+
+  document.getElementById("output").style.display="block";
+}
+</script>
+
+</body>
+</html>
